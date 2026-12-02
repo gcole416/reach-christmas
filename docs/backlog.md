@@ -3121,11 +3121,12 @@ can shop from it (Grant, 2026-12-01).
   form answer starting with "=" stays text instead of running as a formula.
 - [x] Grant tried it on the practice site (2026-12-01): good, minus the
   parent columns (removed).
-- [ ] code-reviewer pass.
+- [ ] code-reviewer pass (still owed; Grant promoted ahead of it).
 
 No migration, no RLS or view change, so no reach-reviewer gate.
 
-Status: **In review** on `dev`. Prod untouched.
+Status: **On prod** — promoted 2026-12-01 at Grant's request. Code only:
+`main` fast-forwarded to `dev` (35c3efe). No database change.
 Owner: frontend-designer.
 
 ---
