@@ -3095,6 +3095,39 @@ Owner: frontend-designer.
 
 ---
 
+## US-79: Download the kids spreadsheet to shop from
+
+As staff, I want to download every child as a spreadsheet laid out like the
+old OneLife form-responses sheet, with each child's card code, so the team
+can shop from it (Grant, 2026-12-01).
+
+- [x] **Download kids spreadsheet** button on Gifts > Shopping list
+  ([web/app/admin/shopping-list/page.tsx](../web/app/admin/shopping-list/page.tsx)).
+  Follows the page's school filter; file is `reach-kids-<code|all>-<date>.xlsx`.
+- [x] Columns: Code, first name, age, sex, grade, shirt/pant/shoe size,
+  interests or hobbies (`other_notes`), needs/essentials (`specific_needs`,
+  one column: the app stores needs as one answer, not three), fun items 1-3
+  (wishlist; a 4th+ item joins item 3), parent/guardian name and phone,
+  school, sponsor, gift status. Sorted by code. The old sheet's Timestamp
+  column is dropped.
+- [x] Current drive only; children on hold for duplicate review are left out.
+  High schoolers are included with status "Self-shops (high school)".
+- [x] Privacy: built from the RLS-filtered staff data, so uncleared volunteers
+  never get confidential rows. A cleared volunteer gets the first initial and
+  no guardian name/phone for a confidential household; admins get everything.
+- [x] Real .xlsx, not CSV (built by [web/lib/xlsx.ts](../web/lib/xlsx.ts), no
+  new dependency), so Excel doesn't turn sizes like "10-12" into dates, and a
+  form answer starting with "=" stays text instead of running as a formula.
+- [ ] Grant tries it on the practice site.
+- [ ] code-reviewer pass.
+
+No migration, no RLS or view change, so no reach-reviewer gate.
+
+Status: **In review** on `dev`. Prod untouched.
+Owner: frontend-designer.
+
+---
+
 ## Open questions
 
 **Moved to [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md)** — one page for every open

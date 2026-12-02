@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useData } from "@/lib/store";
 import { displayChildGender, displayFirstName, getSchoolsForDrive, getShoppingList } from "@/lib/queries";
+import { buildKidsSpreadsheet } from "@/lib/kidsSpreadsheet";
+import { downloadXlsx } from "@/lib/xlsx";
 import { StatusBadge } from "@/components/StatusBadge";
 import { AdminPageHeader } from "../AdminPageHeader";
 
@@ -48,6 +50,16 @@ export default function ShoppingListPage() {
     (row) => schoolFilter === "all" || row.driveSchoolId === schoolFilter
   );
 
+  // US-79: every child in the drive (or the picked school) as an .xlsx, with
+  // the card code, so the team can shop from a spreadsheet.
+  function handleDownloadSpreadsheet() {
+    if (!data) return;
+    const sheet = buildKidsSpreadsheet(data, { viewerIsAdmin: isAdmin, driveSchoolId: schoolFilter });
+    const code = schools.find((s) => s.driveSchoolId === schoolFilter)?.code ?? "all";
+    const today = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD, local time
+    downloadXlsx(`reach-kids-${code}-${today}.xlsx`, sheet);
+  }
+
   async function handleMarkVerified(assignmentId: string) {
     setBusyId(assignmentId);
     setRowError(null);
@@ -80,14 +92,23 @@ export default function ShoppingListPage() {
           <p className="text-sm text-ink-muted">
             {rows.length} of {allRows.length} open note{allRows.length === 1 ? "" : "s"}
           </p>
-          {rows.length > 0 ? (
+          <div className="ml-auto flex flex-wrap gap-2">
             <button
-              onClick={() => window.print()}
-              className="ml-auto rounded-lg bg-cat-blue px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+              onClick={handleDownloadSpreadsheet}
+              title="Every child with their card code, sizes, needs and wishlist, as an Excel file"
+              className="rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-ink-primary hover:border-cat-blue"
             >
-              Print this page
+              Download kids spreadsheet
             </button>
-          ) : null}
+            {rows.length > 0 ? (
+              <button
+                onClick={() => window.print()}
+                className="rounded-lg bg-cat-blue px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+              >
+                Print this page
+              </button>
+            ) : null}
+          </div>
         </div>
       </div>
 
