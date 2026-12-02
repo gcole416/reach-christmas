@@ -5,8 +5,11 @@
 // Built from the staff DataBundle, so RLS has already decided which households
 // this viewer may see: a volunteer without confidential clearance never gets
 // confidential rows at all. On top of that, a cleared volunteer gets the same
-// first-initial redaction as every other shared staff view, and no guardian
-// name or phone for a confidential household, because this file leaves the app.
+// first-initial redaction as every other shared staff view.
+//
+// No parent/guardian name or phone, for anyone (Grant, 2026-12-01): the old
+// sheet had them, but this file leaves the app and the shoppers don't need
+// them. Don't add them back without asking.
 import {
   displayChildGender,
   displayFirstName,
@@ -40,8 +43,6 @@ const COLUMNS: { header: string; width: number }[] = [
   { header: "Fun item 1", width: 28 },
   { header: "Fun item 2", width: 28 },
   { header: "Fun item 3", width: 28 },
-  { header: "Parent/guardian name", width: 22 },
-  { header: "Parent/guardian phone", width: 16 },
   { header: "School", width: 18 },
   { header: "Sponsor", width: 22 },
   { header: "Gift status", width: 18 },
@@ -71,7 +72,6 @@ export function buildKidsSpreadsheet(data: DataBundle, opts: KidsSpreadsheetOpti
     })
     .map((child) => {
       const family = families.get(child.familyId)!;
-      const redact = family.isConfidential && !opts.viewerIsAdmin;
       const wishlist = data.wishlistItems
         .filter((w) => w.childId === child.id)
         .sort((a, b) => a.position - b.position)
@@ -101,8 +101,6 @@ export function buildKidsSpreadsheet(data: DataBundle, opts: KidsSpreadsheetOpti
         wishlist[1],
         // A hand-entered child can have more than three; keep them all.
         wishlist.slice(2).join("; "),
-        redact ? "" : family.guardianName,
-        redact ? "" : family.guardianPhone,
         family.driveSchoolId ? schoolNameByDriveSchool.get(family.driveSchoolId) : "",
         sponsor?.name,
         status,
